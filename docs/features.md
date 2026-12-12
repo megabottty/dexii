@@ -73,8 +73,8 @@ Dexii is designed for high-security, high-glamour tracking of your dating life. 
 - **Friend cards** on the Friends page carry five actions: Profile (opens the friend page), Share (opens the
   same crush picker in place, without leaving the list), Chat, pause and remove. Paused cards show the same
   set plus Resume and the mute toggle.
-- **Crush page**: one Share button opens a picker of your friends to share that crush with. **View as
-  Friend** switches to a read-only preview — what any friend you've shared this crush with sees: public/
+- **Crush page**: one Share button opens a picker of your friends to share that crush with. The eye icon
+  beside the crush's name (**View as Friend**) switches to a read-only preview — what any friend you've shared this crush with sees: public/
   shared notes, shared photos, no edit/share/archive controls — with an **Exit preview** to return.
 - **Destructive actions always confirm** with a titled dialog whose button says what it does ("Remove",
   "Delete 3") in the outlined red danger style: removing a friend, deleting a vault photo, deleting crush

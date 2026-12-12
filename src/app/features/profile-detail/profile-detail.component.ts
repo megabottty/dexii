@@ -485,6 +485,8 @@ import { personName, PersonNamePipe } from '../../core/utils/person-name';
                     <div class="profile-quick-actions" aria-label="Crush actions">
                       <button type="button" (click)="toggleEditMode()" [style.color]="theme.colors().text" [style.border]="'1px solid ' + theme.colors().border" class="profile-quick-action" aria-label="Edit profile" title="Edit profile"><app-icon name="pencil" /></button>
                       <button type="button" (click)="openShareSelector(c.id)" [style.color]="theme.colors().primary" [style.border]="'1px solid ' + theme.colors().primary" class="profile-quick-action" aria-label="Share with a friend" title="Share"><app-icon name="share" /></button>
+                      <!-- View as Friend: switch to the read-only preview of what friends you've shared with see -->
+                      <button type="button" (click)="previewAsFriend.set(true)" [style.color]="theme.colors().text" [style.border]="'1px solid ' + theme.colors().border" class="profile-quick-action" aria-label="View as Friend" title="View as Friend"><app-icon name="eye" /></button>
                       <button type="button" (click)="toggleArchive(c)" [style.color]="theme.colors().text" [style.border]="'1px solid ' + theme.colors().border" class="profile-quick-action" [attr.aria-label]="c.status === statuses.Archived ? 'Restore from archive' : 'Archive'" [attr.title]="c.status === statuses.Archived ? 'Restore from archive' : 'Archive'"><app-icon [name]="c.status === statuses.Archived ? 'restore' : 'archive'" /></button>
                       <button type="button" (click)="deleteCrush(c.id)" [style.color]="theme.colors().danger" [style.border]="'1px solid ' + theme.colors().danger" class="profile-quick-action" aria-label="Delete crush" title="Delete"><app-icon name="trash" /></button>
                     </div>
@@ -586,9 +588,9 @@ import { personName, PersonNamePipe } from '../../core/utils/person-name';
               }
             }
 
-            @if (!isEditMode()) {
+            <!-- Bottom action row: only parked features live here now (View as Friend moved to the top icon row) -->
+            @if (!isEditMode() && parkedFeaturesEnabled) {
               <div class="action-buttons-grid">
-                <button (click)="previewAsFriend.set(true)" class="action-btn-styled secondary">👁 View as Friend</button>
                 @if (parkedFeaturesEnabled) {
                   @if (gate.canUseSafetyCheck()) {
                     <button (click)="toggleSafetySetup()" class="action-btn-styled safety">

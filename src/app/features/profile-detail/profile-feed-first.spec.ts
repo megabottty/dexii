@@ -89,4 +89,19 @@ describe('Crush profile: update feed on top after the first visit (DEX-48)', () 
     fixture.detectChanges();
     expect(root.textContent).toContain('The night at the lake');
   });
+
+  /** "View as Friend" is an eye icon beside the crush's name, not a button lost at the bottom of the page. */
+  it('puts View as Friend in the top icon row and opens the friend preview', async () => {
+    const fixture = TestBed.createComponent(ProfileDetailComponent);
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.action-buttons-grid')?.textContent ?? '').not.toContain('View as Friend');
+    const eye = root.querySelector('.profile-quick-actions [aria-label="View as Friend"]') as HTMLButtonElement;
+    expect(eye).toBeTruthy();
+    eye.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Exit preview');
+  });
 });

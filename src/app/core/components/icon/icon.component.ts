@@ -28,6 +28,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       @case ('profile') {
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.2-3.8 4.2-5.8 7.5-5.8s6.3 2 7.5 5.8"/></svg>
       }
+      @case ('eye') {
+        <!-- An open eye: "View as Friend", the read-only preview of a crush -->
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      }
       @case ('share') {
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4"/></svg>
       }
@@ -35,5 +39,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `
 })
 export class IconComponent {
-  readonly name = input.required<'pause' | 'play' | 'trash' | 'profile' | 'share' | 'pencil' | 'archive' | 'restore'>();
+  /** Which icon to draw. */
+  readonly name = input.required<'pause' | 'play' | 'trash' | 'profile' | 'share' | 'pencil' | 'archive' | 'restore' | 'eye'>();
 }

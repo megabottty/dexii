@@ -41,6 +41,7 @@ Tapping a crush opens their profile, with The Tea (your updates on them) at the 
 - **Sharing an update:** after posting, Dexii can ask whether to share the update with more friends.
 - **Compatibility:** your 0 to 100 read on the match, why, and anything giving you pause, with a history of changes. Friends the crush is shared with can weigh in with their own vote.
 - **Details:** Info, Memorable moments, Red flag entries, Vibe tracker and Social connections. Edit Details changes them.
+- **View as Friend:** the eye icon beside the crush's name (next to Edit and Share) switches to a read-only preview of what friends you've shared this crush with see. **Exit preview** takes you back.
 - **Photos:** up to 20 per crush, reorderable. Each photo can be seen by everyone the crush is shared with, or by all your friends.
 - **Safety check-in:** share your date plan with trusted friends, get a check-in partway through, and an urgent button. A Premium feature, open to everyone while plans are switched off.
 
