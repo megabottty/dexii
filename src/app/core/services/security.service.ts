@@ -117,6 +117,7 @@ export class SecurityService {
   /** Human-readable reason the last PIN check failed (from the server when available). */
   readonly lastPinError = signal<string | null>(null);
 
+  /** Checks the PIN (server first, then the copy on this device) and, if asked, unlocks and moves on (DEX-84). */
   async verifyPin(input: string, shouldNavigate: boolean = true): Promise<boolean> {
     const username = localStorage.getItem('dexii_api_username');
     const token = localStorage.getItem('dexii_api_token');
@@ -141,7 +142,7 @@ export class SecurityService {
 
           if (shouldNavigate) {
             this._isLocked.set(false);
-            this.router.navigate(['/dashboard']);
+            this.goToReturnUrl();
           }
           return true;
         }
@@ -167,11 +168,24 @@ export class SecurityService {
       this._isLoggedIn.set(true);
       if (shouldNavigate) {
         this._isLocked.set(false);
-        this.router.navigate(['/dashboard']);
+        this.goToReturnUrl();
       }
       return true;
     }
     return false;
+  }
+
+  /**
+   * After a PIN or password, goes back to the page the user was heading to when the lock
+   * guard stopped them (its ?returnUrl=, e.g. an update tapped in a notification), or the
+   * Stash when there isn't one (DEX-84). Only paths inside Dexii are followed, never another
+   * site or the lock and login screens themselves.
+   */
+  goToReturnUrl(): void {
+    const raw = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
+    const safe = typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')
+      && !/^\/(lock|login)(\b|\?|$)/.test(raw);
+    void this.router.navigateByUrl(safe ? raw : '/dashboard');
   }
 
   // 4. Manual lock (e.g., a "Lock Now" button)

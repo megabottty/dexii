@@ -315,6 +315,7 @@ export class LoginComponent {
   newPassword = signal<string>('');
   showNewPassword = signal<boolean>(false);
 
+  /** Signs in with username and password, then opens the page they were heading to or the Stash (DEX-84). */
   async login() {
     if (!this.username() || !this.password()) {
       this.errorMessage.set('Please enter a username and your password.');
@@ -330,7 +331,8 @@ export class LoginComponent {
       const success = await this.security.verifyPassword(this.username(), this.password());
 
       if (success) {
-        this.router.navigate(['/dashboard']);
+        // Back to what they were opening (e.g. a tapped notification), else the Stash (DEX-84)
+        this.security.goToReturnUrl();
       } else {
         this.errorMessage.set('Invalid username or password.');
         this.isLoading.set(false);

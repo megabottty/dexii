@@ -7,7 +7,7 @@ import { NavbarComponent } from '../../core/components/navbar/navbar.component';
 import { PageHintComponent } from '../../core/components/page-hint.component';
 import { NotificationsService } from '../../core/services/notifications.service';
 import { WebPushService } from '../../core/services/web-push.service';
-import { FeedItem, TeaFeedService, TeaFilter, TeaItem } from '../../core/services/tea-feed.service';
+import { FeedItem, TeaFeedService, TeaFilter, TeaItem, matchesTeaFilter } from '../../core/services/tea-feed.service';
 
 @Component({
   selector: 'app-feed',
@@ -327,7 +327,6 @@ export class FeedComponent implements OnInit, OnDestroy {
   protected feedVisible = computed(() => this.tea.feedItems().slice(0, this.feedLimit()));
   protected readonly filterOptions: Array<{ value: TeaFilter; label: string; count: () => number }> = [
     { value: 'feed', label: 'Feed', count: () => this.tea.feedUnreadCount() },
-    { value: 'all', label: 'All', count: () => 0 },
     { value: 'requests', label: 'Requests', count: () => this.tea.counts().requests },
     { value: 'shares', label: 'Shared crushes', count: () => this.tea.counts().shares },
     { value: 'notes', label: 'Updates', count: () => this.tea.counts().notes }
@@ -337,13 +336,34 @@ export class FeedComponent implements OnInit, OnDestroy {
 
   private readonly router = inject(Router);
 
+  /**
+   * Opens The Tea and loads it. A link or notification can name the tab with ?tab=.
+   * Otherwise it opens on Feed, unless Feed has nothing new and another tab does:
+   * then it opens that tab, so whatever you were alerted about is right there (DEX-84).
+   */
   ngOnInit(): void {
-    // The Tea always opens on Feed (DEX-68), whatever tab was picked last time.
-    this.tea.filter.set('feed');
+    const asked = this.tabFromUrl();
+    this.tea.filter.set(asked || 'feed');
     void this.tea.load().then(() => {
+      if (!asked) this.tea.filter.set(this.tabWithNews());
       // Give the eye a moment on the new cards, then treat them as seen.
       this.seenTimer = setTimeout(() => { void this.tea.markShownAsSeen(); void this.tea.markFeedSeen(); }, 2500);
     });
+  }
+
+  /** The tab named in the address (?tab=feed|requests|shares|notes), or null. The old "all" means Feed. */
+  private tabFromUrl(): TeaFilter | null {
+    const tab = this.router.parseUrl(this.router.url).queryParams['tab'];
+    if (tab === 'all') return 'feed';
+    return this.filterOptions.some((option) => option.value === tab) ? tab as TeaFilter : null;
+  }
+
+  /** Feed if it has new rows; else the first of Updates, Shared crushes, Requests with something unread; else Feed. */
+  private tabWithNews(): TeaFilter {
+    if (this.tea.feedUnreadCount() > 0) return 'feed';
+    const unread = this.tea.items().filter((item) => item.read === false);
+    const next = (['notes', 'shares', 'requests'] as TeaFilter[]).find((tab) => unread.some((item) => matchesTeaFilter(item, tab)));
+    return next || 'feed';
   }
 
   ngOnDestroy(): void {

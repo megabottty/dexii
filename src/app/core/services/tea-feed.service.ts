@@ -31,7 +31,8 @@ export type TeaKind =
   | 'other';
 
 /** The Tea's tabs. 'feed' is the running list of friends' crush news (DEX-68), shown on its own. */
-export type TeaFilter = 'feed' | 'all' | 'requests' | 'shares' | 'notes';
+/** The Tea's tabs. There is no All tab any more (DEX-84). */
+export type TeaFilter = 'feed' | 'requests' | 'shares' | 'notes';
 
 export interface TeaActor {
   id: string;
@@ -313,7 +314,7 @@ export class TeaFeedService {
 
   private sharedCrushes = signal<SharedCrush[]>([]);
   readonly loading = signal(false);
-  /** The Tea always opens on Feed (DEX-68); FeedComponent resets this on each visit. */
+  /** The open tab; FeedComponent picks it on each visit (Feed, or the tab with news, DEX-84). */
   readonly filter = signal<TeaFilter>('feed');
   /** Bumps when a friend request is answered here so badges elsewhere can refresh. */
   readonly requestsChanged = signal(0);
