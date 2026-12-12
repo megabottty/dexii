@@ -153,11 +153,12 @@ export const REACTION_EMOJIS = ['💗', '😍', '😂', '😬', '🔥', '🥺'];
                       }
                       <button type="button" class="ut-reaction ut-reaction--add" [attr.aria-expanded]="pickerFor() === entry.id"
                               aria-label="Add a reaction" (click)="pickerFor.set(pickerFor() === entry.id ? null : entry.id)">
-                        <span aria-hidden="true">{{ myReaction(entry) || '🙂' }}</span><span aria-hidden="true">＋</span>
+                        <!-- Always a neutral smiley: showing your own emoji here repeated the count chip beside it (DEX-83) -->
+                        <span aria-hidden="true">🙂</span><span aria-hidden="true">＋</span>
                       </button>
                       @if (entry.reactions?.length) {
                         <button type="button" class="ut-link" [attr.aria-expanded]="whoFor() === entry.id"
-                                (click)="whoFor.set(whoFor() === entry.id ? null : entry.id)">{{ whoFor() === entry.id ? 'Hide' : 'Who reacted' }}</button>
+                                (click)="whoFor.set(whoFor() === entry.id ? null : entry.id)">{{ whoFor() === entry.id ? 'Hide' : reactionSummary(entry) }}</button>
                       }
                       @if (!isMine(entry)) {
                         <!-- Same icon as Chat in the top menu, no label (Arianne, DEX-71) -->
@@ -412,7 +413,22 @@ export class UpdateTimelineComponent {
     return this.isCrushOwner() || (!this.isChange(entry) && this.isMine(entry));
   }
 
-  /** "You" for yourself, otherwise the person's name, as in the "Who reacted" list. */
+  /**
+   * Who reacted, in plain words, shown beside the reactions and tapped to see the full list (DEX-83):
+   * "You reacted", "Ben reacted", "You and Ben reacted", "Ben and 2 others reacted".
+   */
+  reactionSummary(entry: Entry): string {
+    const reactions = entry.reactions || [];
+    if (!reactions.length) return '';
+    // You come first, so it reads "You and Ben" rather than "Ben and you".
+    const ordered = [...reactions].sort((a, b) => Number(b.userId === this.me()) - Number(a.userId === this.me()));
+    const first = this.nameOf(ordered[0].user, ordered[0].userId);
+    if (ordered.length === 1) return `${first} reacted`;
+    if (ordered.length === 2) return `${first} and ${this.nameOf(ordered[1].user, ordered[1].userId)} reacted`;
+    return `${first} and ${ordered.length - 1} others reacted`;
+  }
+
+  /** "You" for yourself, otherwise the person's name, as in the list of who reacted. */
   nameOf(person: { username?: string; displayName?: string } | null | undefined, userId: string): string {
     if (userId === this.me()) return 'You';
     return personName(person, 'A friend');

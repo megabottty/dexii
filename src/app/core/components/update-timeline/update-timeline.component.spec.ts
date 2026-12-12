@@ -131,6 +131,45 @@ describe('UpdateTimelineComponent (DEX-44)', () => {
       expect(el().textContent).not.toMatch(/comment/i);
     });
 
+    /** Arianne was confused by "🔥 1  🔥 +  Who reacted" (DEX-83): one emoji twice and a vague link. */
+    describe('a reaction row that explains itself (DEX-83)', () => {
+      const reacted = (reactions: Entry['reactions']): Entry => ({ ...withActivity(), reactions } as Entry);
+
+      it('keeps the add button neutral instead of repeating the emoji you picked', () => {
+        fixture.componentRef.setInput('entries', [reacted([{ userId: 'me', emoji: '🔥' }])]);
+        fixture.detectChanges();
+        const add = el().querySelector<HTMLButtonElement>('.ut-reaction--add')!;
+        expect(add.textContent).not.toContain('🔥');
+        expect(add.textContent).toContain('🙂');
+      });
+
+      it('says who reacted in plain words instead of a "Who reacted" link', () => {
+        fixture.componentRef.setInput('entries', [reacted([{ userId: 'me', emoji: '🔥' }])]);
+        fixture.detectChanges();
+        expect(el().textContent).not.toContain('Who reacted');
+        expect(el().querySelector('.ut-link')?.textContent?.trim()).toBe('You reacted');
+      });
+
+      it('names a friend alongside you, and sums up a crowd', () => {
+        const ben = { id: 'ben', username: 'ben', displayName: 'Ben Ray' };
+        const cat = { id: 'cat', username: 'cat', displayName: 'Cat Ng' };
+        const dee = { id: 'dee', username: 'dee', displayName: 'Dee Oh' };
+        const c = fixture.componentInstance;
+        expect(c.reactionSummary(reacted([{ userId: 'ben', emoji: '🔥', user: ben }]))).toBe('Ben Ray reacted');
+        expect(c.reactionSummary(reacted([{ userId: 'me', emoji: '🔥' }, { userId: 'ben', emoji: '😍', user: ben }]))).toBe('You and Ben Ray reacted');
+        expect(c.reactionSummary(reacted([{ userId: 'ben', emoji: '🔥', user: ben }, { userId: 'cat', emoji: '🔥', user: cat }, { userId: 'dee', emoji: '😍', user: dee }])))
+          .toBe('Ben Ray and 2 others reacted');
+      });
+
+      it('opens the list of who reacted with what when the summary is tapped', () => {
+        fixture.componentRef.setInput('entries', [reacted([{ userId: 'me', emoji: '🔥' }])]);
+        fixture.detectChanges();
+        el().querySelector<HTMLButtonElement>('.ut-link')!.click();
+        fixture.detectChanges();
+        expect(el().querySelector('.ut-who')?.textContent).toContain('You');
+      });
+    });
+
     it('counts each emoji and marks yours', () => {
       fixture.componentRef.setInput('entries', [withActivity()]);
       fixture.detectChanges();
