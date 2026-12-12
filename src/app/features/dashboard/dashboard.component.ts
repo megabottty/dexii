@@ -270,7 +270,8 @@ import { PersonNamePipe } from '../../core/utils/person-name';
             </p>
 
             <div [style.border-top]="'1px solid ' + theme.colors().border" class="dashboard-component__s96">
-              <span [style.color]="theme.colors().textSecondary" class="dashboard-component__s97">Profile Active • {{ crush.lastInteraction | date:'MMM d' }}</span>
+              <!-- When the profile was made (DEX-76); a crush not yet synced falls back to its local date -->
+              <span [style.color]="theme.colors().textSecondary" class="dashboard-component__s97">Profile Created • {{ (crush.createdAt || crush.lastInteraction) | date:'MMM d' }}</span>
             </div>
           </div>
         </ng-template>

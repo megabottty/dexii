@@ -33,6 +33,8 @@ export interface CrushProfile {
   visibility: string[]; // List of friend IDs who can see basic info
   sharedEntries: string[]; // List of specific entry IDs shared with friends
   lastInteraction: Date;
+  /** When the crush was first saved to the server; missing until it syncs. Shown on the Stash card (DEX-76). */
+  createdAt?: Date;
   rating?: number; // 1-5 stars — current/latest vibe
   initialRating?: number; // 1-5 stars — set at creation, never overwritten by vibe logs
   redFlags: number;

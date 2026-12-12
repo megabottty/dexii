@@ -28,6 +28,7 @@ interface BackendCrush {
   visibility?: string[];
   redFlagReason?: string;
   lastInteraction?: string;
+  createdAt?: string;
   rating?: number;
   initialRating?: number;
   redFlags?: number;
@@ -331,6 +332,7 @@ export class DataService {
     return toCrushStatus(status);
   }
 
+  /** Turns a crush from the API into the app's CrushProfile shape, keeping when it was created (DEX-76). */
   private mapBackendCrush(crush: BackendCrush): CrushProfile {
     return {
       id: crush._id,
@@ -346,6 +348,7 @@ export class DataService {
       visibility: (crush.visibility || []).map(String),
       sharedEntries: [],
       lastInteraction: crush.lastInteraction ? new Date(crush.lastInteraction) : new Date(),
+      createdAt: crush.createdAt ? new Date(crush.createdAt) : undefined,
       rating: crush.rating,
       initialRating: crush.initialRating,
       redFlags: crush.redFlags && crush.redFlags > 0 ? 1 : 0,
