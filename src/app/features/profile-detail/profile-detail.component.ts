@@ -58,11 +58,13 @@ import { personName, PersonNamePipe } from '../../core/utils/person-name';
 
       @if ((isReadOnlyFriendView() || previewAsFriend()) && crush(); as c) {
         <div class="profile-main-content">
-          <div [style.background-color]="theme.colors().bgSecondary"
-               [style.border]="'1px solid ' + theme.colors().border"
-               style="border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between; gap: 12px;"
-               [style.color]="theme.colors().onBgPrimary">
-            @if (previewAsFriend()) {
+          <!-- Only the owner's View as Friend preview gets a bar. A friend sees the crush first,
+               with no "Shared by" bar: whose crush it is sits under the name (DEX-77). -->
+          @if (previewAsFriend()) {
+            <div [style.background-color]="theme.colors().bgSecondary"
+                 [style.border]="'1px solid ' + theme.colors().border"
+                 style="border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between; gap: 12px;"
+                 [style.color]="theme.colors().onBgPrimary">
               <span>👁 Preview · what friends you've shared with see</span>
               <button type="button" (click)="previewAsFriend.set(false)"
                       [style.color]="theme.colors().onBgPrimary"
@@ -70,29 +72,6 @@ import { personName, PersonNamePipe } from '../../core/utils/person-name';
                       style="background: transparent; padding: 6px 14px; border-radius: var(--radius-pill); font-size: var(--fs-small); text-transform: none; letter-spacing: 0; font-weight: 700; cursor: pointer;">
                 Exit preview
               </button>
-            } @else if (friendCrushOwnerName()) {
-              Shared by {{ friendCrushOwnerName() }}
-            } @else {
-              Shared crush
-            }
-
-          </div>
-          @if (friendCrushOwnerId(); as ownerId) {
-            <div [style.background-color]="theme.colors().bgSecondary"
-                 [style.border]="'1px solid ' + theme.colors().border"
-                 class="read-only-chat-card">
-              <div>
-                <strong>Want to talk about {{ getCrushDisplayName(c) }}?</strong>
-                <p [style.color]="theme.colors().textSecondary">
-                  Ask {{ friendCrushOwnerName() || 'your friend' }} a question or leave a comment.
-                </p>
-              </div>
-              <a [routerLink]="['/chat']"
-                 [queryParams]="{ friendId: ownerId, friendName: friendCrushOwnerName() || 'Friend' }"
-                 [style.background-color]="theme.colors().primary"
-                 class="read-only-chat-button">
-                💬 Chat with {{ friendCrushOwnerName() || 'your friend' }}
-              </a>
             </div>
           }
           <div [style.background-color]="theme.colors().bgSecondary"
@@ -102,8 +81,27 @@ import { personName, PersonNamePipe } from '../../core/utils/person-name';
               <app-crush-photo-gallery layout="hero" size="small" [crushId]="c.id" [mode]="previewAsFriend() ? 'preview' : 'viewer'" [nickname]="getCrushDisplayName(c)" [avatarUrl]="c.avatarUrl"></app-crush-photo-gallery>
             </div>
             <div style="flex: 1; min-width: 200px;">
-              <!-- Same order as the owner's top card and the crush form (DEX-41) -->
-              <h2 style="margin: 0 0 4px 0; font-size: 22px;">{{ getCrushDisplayName(c) }}</h2>
+              <!-- Same order as the owner's top card and the crush form (DEX-41). The name is the same
+                   big heading as your own crush page, with chat as an icon beside it (DEX-77). -->
+              <div class="profile-name-row">
+                <h1 class="profile-name">{{ getCrushDisplayName(c) }}</h1>
+                @if (friendCrushOwnerId(); as ownerId) {
+                  <div class="profile-quick-actions">
+                    <a [routerLink]="['/chat']"
+                       [queryParams]="{ friendId: ownerId, friendName: friendCrushOwnerName() || 'Friend' }"
+                       [style.border]="'1px solid ' + theme.colors().border"
+                       class="profile-quick-action"
+                       [attr.aria-label]="'Chat with ' + (friendCrushOwnerName() || 'your friend') + ' about ' + getCrushDisplayName(c)"
+                       [title]="'Chat with ' + (friendCrushOwnerName() || 'your friend')">
+                      <img src="icons/nav/chat.svg" alt="" class="friend-crush-chat-icon">
+                    </a>
+                  </div>
+                }
+              </div>
+              <!-- Whose crush this is, in place of the old "Shared by" bar (DEX-77) -->
+              @if (previewAsFriend() || friendCrushOwnerName()) {
+                <p [style.color]="theme.colors().textSecondary" class="friend-crush-owner">{{ previewAsFriend() ? 'Your crush' : friendCrushOwnerName() + '’s crush' }}</p>
+              }
               @if (crushOtherName(c); as other) {
                 <p [style.color]="theme.colors().textSecondary" style="margin: 0 0 8px 0;">{{ other }}</p>
               }

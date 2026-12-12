@@ -70,6 +70,7 @@ A crush is shared friend by friend: only friends on its share list can see it, i
 
 > **Important:** friends never see archived crushes, and a paused friend sees nothing from you. A pause leaves no trace for the person paused.
 - **Unsharing:** takes the friend off the share list straight away.
+- **A friend's crush page (DEX-77):** looks like your own crush page. The crush comes first with their name as the big heading, "Geoff's crush" underneath, and the chat icon beside the name to chat with your friend about them. There is no "Shared by" bar. View as Friend shows the same layout, with "Your crush" under the name.
 
 ## The Tea
 
