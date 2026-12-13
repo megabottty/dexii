@@ -178,8 +178,10 @@ const hideServerErrorDetails = (req, res, next) => {
  * production, body size limits and the sign-in rate limit. `indexHtml` is the built index.html, used to hash its inline scripts.
  */
 const applySecurity = (app, { indexHtml = '', env = process.env } = {}) => {
-  // Render puts one proxy hop in front of us. TRUST_PROXY can override it without a code change.
-  const trustProxy = env.TRUST_PROXY !== undefined ? Number(env.TRUST_PROXY) : (isProduction(env) ? 1 : 0);
+  // On Render a request passes Cloudflare, then Render's load balancer: two proxy hops. Checked
+  // live via /api/health's clientIp (with 1 hop it showed a Cloudflare address). TRUST_PROXY
+  // can override this in the Render dashboard without a code change.
+  const trustProxy = env.TRUST_PROXY !== undefined ? Number(env.TRUST_PROXY) : (isProduction(env) ? 2 : 0);
   app.set('trust proxy', trustProxy);
 
   app.use(helmet({

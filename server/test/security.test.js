@@ -123,6 +123,7 @@ describe('the hardened app', () => {
     app.post('/api/auth/login', (req, res) => res.status(400).json({ message: 'nope' }));
     app.post('/api/echo', (req, res) => res.json({ size: JSON.stringify(req.body).length }));
     app.get('/api/ping', (req, res) => res.json({ ok: true }));
+    app.get('/api/whoami', (req, res) => res.json({ ip: req.ip }));
     app.get('/api/broken', (req, res) => res.status(500).json({ message: 'Server error', error: 'E11000 duplicate key users.email' }));
     await new Promise((resolve) => { server = app.listen(0, resolve); });
     base = `http://127.0.0.1:${server.address().port}`;
@@ -164,6 +165,13 @@ describe('the hardened app', () => {
       body: JSON.stringify({ junk: 'a'.repeat(3 * 1024 * 1024) })
     });
     assert.strictEqual(res.status, 413);
+  });
+
+  // On Render, requests pass through Cloudflare and then Render's load balancer: two hops.
+  // The visitor is the address Cloudflare saw, so a forged X-Forwarded-For entry is ignored.
+  test('sees the real visitor behind Cloudflare and Render', async () => {
+    const res = await fetch(`${base}/api/whoami`, { headers: { 'X-Forwarded-For': '6.6.6.6, 136.38.213.88, 172.64.217.202' } });
+    assert.strictEqual((await res.json()).ip, '136.38.213.88');
   });
 
   test('never sends internal error details to the browser in production', async () => {
