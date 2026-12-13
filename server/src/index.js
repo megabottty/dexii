@@ -1,12 +1,12 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
-const cors = require('cors');
 const compression = require('compression');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const path = require('path');
-const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const { applySecurity, corsOptions, verifyToken, assertJwtSecret } = require('./security');
 const User = require('./models/User');
 const GroupChat = require('./models/GroupChat');
 const Message = require('./models/Message');
@@ -14,14 +14,18 @@ const { relayChatMessage, relayReaction, relaySafetyAlert } = require('./service
 const { handleWebhook } = require('./controllers/billingController');
 
 dotenv.config();
+assertJwtSecret();
+
+// The built Angular app. Its index.html is read once so security.js can hash its inline scripts for the CSP.
+const distPath = path.resolve(__dirname, '..', '..', 'dist', 'dexii', 'browser');
+let indexHtml = '';
+try { indexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8'); } catch { /* no build yet (API-only dev) */ }
 
 const app = express();
 const server = http.createServer(app);
+// Live chat sockets accept the same websites as the REST API (security.js).
 const io = new Server(server, {
-  cors: {
-    origin: "*", // Adjust this for production
-    methods: ["GET", "POST"]
-  }
+  cors: { ...corsOptions(), methods: ['GET', 'POST'] }
 });
 
 app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), handleWebhook);
@@ -61,11 +65,9 @@ if (enableMongo) {
   console.log('MongoDB disabled via ENABLE_MONGO=false. Running in demo storage mode.');
 }
 
-// Middleware
+// Middleware: security headers, CORS, body limits and sign-in rate limits (security.js), then gzip.
+applySecurity(app, { indexHtml });
 app.use(compression());
-app.use(express.json({ limit: '100mb' }));
-app.use(express.urlencoded({ limit: '100mb', extended: true }));
-app.use(cors());
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -74,7 +76,6 @@ app.use('/api/messages', require('./routes/messages'));
 app.use('/api/friends', require('./routes/friends'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/entries', require('./routes/entries'));
-app.use('/api/vault', require('./routes/vault'));
 app.use('/api/groups', require('./routes/groups'));
 app.use('/api/billing', require('./routes/billing'));
 app.use('/api/admin', require('./routes/admin'));
@@ -87,7 +88,6 @@ app.set('io', io);
 require('./services/pushService').init();
 
 // Serve Angular app when built (single-service hosting option).
-const distPath = path.resolve(__dirname, '..', '..', 'dist', 'dexii', 'browser');
 app.use(express.static(distPath, {
   index: false,
   setHeaders: (res, filePath) => {
@@ -155,22 +155,22 @@ const healthPayload = () => ({
   ...buildInfo,
   mongo: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
 });
+// Also echoes the caller's own IP as the server sees it, so after a deploy we can confirm the
+// sign-in rate limit sees real visitors behind Render's proxy (security.js, TRUST_PROXY).
 app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json(healthPayload());
+  res.json({ ...healthPayload(), clientIp: req.ip });
 });
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(healthPayload());
 });
 
-// Basic Route
+// Public "is the API up" check. Says nothing about how the server is configured.
 app.get('/api/status', (req, res) => {
   res.json({
     message: 'Welcome to the Dexii Private API - High Glamour, High Security.',
-    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected (demo mode)',
-    email: process.env.EMAIL_USER ? 'configured' : 'not configured',
-    environment: process.env.NODE_ENV || 'development'
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected (demo mode)'
   });
 });
 
@@ -213,7 +213,7 @@ const areFriends = async (userId, otherId) => {
   }
 };
 
-// Socket.io connection
+// Socket.io connection: only signed-in users (a valid HS256 token) may open a live socket.
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token || socket.handshake.query?.token;
 
@@ -222,7 +222,7 @@ io.use((socket, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = verifyToken(token);
     socket.data.userId = decoded.id;
     next();
   } catch (err) {

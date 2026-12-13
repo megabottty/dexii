@@ -1,16 +1,18 @@
 const express = require('express');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
+const { verifyToken } = require('../security');
 const { register, login, verifyPin, verifyEmail, resendCode, getProfile, requestPasswordReset, resetPassword, setPassword, updateThemePreference, saveThemeInterest, updateProfileSettings, markFirstLoginTourSeen } = require('../controllers/authController');
 const auth = require('../middleware/auth');
 
-// Optional auth middleware for verify-pin
+/**
+ * Like the auth middleware, but lets the request through without a token: verify-pin works
+ * both signed in and signed out. A valid token (HS256 only) still sets req.user.
+ */
 const optionalAuth = (req, res, next) => {
   const token = req.header('x-auth-token');
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = decoded;
+      req.user = verifyToken(token);
     } catch (err) {
       // Ignore invalid token and continue
     }
