@@ -159,6 +159,18 @@ Plans are switched off during user testing: everyone gets every feature and unli
 | More themes | Gold | Open to everyone, with the $1.99 question |
 | Manage super admins | Super admins only | Super admins only |
 
+## Security
+
+What protects accounts and data. The code is in `server/src/security.js`.
+
+- **Wrong-guess limits:** after 5 wrong guesses of a password, Vault PIN or emailed code, that account is locked for 15 minutes. Separately, one network gets 30 failed sign-in, PIN, code or reset attempts per 15 minutes, then sees "Too many tries from this network. Please wait a few minutes and try again." Successful sign-ins don't count toward the limit, so a campus network full of students is fine.
+- **Only our code runs on the page:** the site tells browsers to run only Dexii's own scripts and never to show Dexii inside another website's frame. If something from outside stops loading after a change, this rule (the Content Security Policy) is the first place to look.
+- **Only our apps can call the API:** the server answers browsers only on www.dexii.net, dexii.net and the iOS and Android apps.
+- **Sign-in tokens** last 30 days and are checked strictly. The server won't start without its secret key set.
+- **Uploads:** any request over 2 MB is refused. Photos are shrunk on the phone first, so a normal photo is well under that.
+- **Errors:** if something crashes, people see "Server error" and the details go to the Render logs instead.
+- **Live check:** `https://www.dexii.net/api/health` shows `clientIp`, the address the server thinks you're visiting from. It should match your real IP. If it shows a Cloudflare address, the rate limit is lumping visitors together: set `TRUST_PROXY` in Render's settings (currently 2 hops: Cloudflare, then Render).
+
 ## Team scripts and operations
 
 Everything pushed to `main` goes live on www.dexii.net automatically, through Render, a few minutes later.
